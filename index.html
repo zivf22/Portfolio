@@ -202,6 +202,10 @@
     .hero-photo-row[data-photo="3"] img { aspect-ratio: 290/372; }
     .hero-photo-row[data-photo="4"] { width: 27.25vw; }
     .hero-photo-row[data-photo="4"] img { aspect-ratio: 412/255; }
+    .hero-photo-row[data-photo="5"] { width: 27.25vw; }
+    .hero-photo-row[data-photo="5"] img { aspect-ratio: 4/3; }
+    .hero-photo-row[data-photo="6"] { width: 27.25vw; }
+    .hero-photo-row[data-photo="6"] img { aspect-ratio: 3/2; }
 
     /* Projects overlay: absolutely on top of photos, transparent center */
     .projects-overlay {
@@ -447,6 +451,8 @@
       .hero-photo-row[data-photo="2"] { width: 72vw; }
       .hero-photo-row[data-photo="3"] { width: 58vw; }
       .hero-photo-row[data-photo="4"] { width: 72vw; }
+      .hero-photo-row[data-photo="5"] { width: 72vw; }
+      .hero-photo-row[data-photo="6"] { width: 72vw; }
 
       /* Hide projects overlay on mobile */
       .projects-overlay { display: none; }
@@ -497,17 +503,23 @@
 
       <div class="hero-photos">
         <div class="photos-track">
+          <div class="hero-photo-row" data-photo="5">
+            <img src="images/hero-carehub.jpg" alt="CareHub" />
+          </div>
+          <div class="hero-photo-row" data-photo="6">
+            <img src="images/hero-festival.jpg" alt="Design Festival" />
+          </div>
           <div class="hero-photo-row" data-photo="1">
             <img src="images/ss.png" alt="Yeezy Breezy" />
           </div>
-          <div class="hero-photo-row" data-photo="2">
-            <img src="images/hero-parkhunt.jpg" alt="Parkhunt" />
+          <div class="hero-photo-row" data-photo="4">
+            <img src="images/hero-moodify.jpg" alt="Moodify" />
           </div>
           <div class="hero-photo-row" data-photo="3">
             <img src="images/hero-yesismore.jpg" alt="Yes Is More" />
           </div>
-          <div class="hero-photo-row" data-photo="4">
-            <img src="images/hero-moodify.jpg" alt="Moodify" />
+          <div class="hero-photo-row" data-photo="2">
+            <img src="images/hero-parkhunt.jpg" alt="Parkhunt" />
           </div>
         </div>
       </div>
@@ -527,28 +539,28 @@
         </div>
 
         <div class="project">
-          <a class="project-header" href="project-healthtrack.html" data-project="1">
+          <a class="project-header" href="project-carehub.html" data-project="1">
             <span class="project-num">001</span>
+            <span class="project-title">CareHub</span>
+            <span class="project-type">Mobile App</span>
+            <span class="project-toggle">Open ↗</span>
+          </a>
+        </div>
+
+        <div class="project">
+          <a class="project-header" href="project-festival.html" data-project="2">
+            <span class="project-num">002</span>
+            <span class="project-title">Design Festival</span>
+            <span class="project-type">Visual Identity</span>
+            <span class="project-toggle">Open ↗</span>
+          </a>
+        </div>
+
+        <div class="project">
+          <a class="project-header" href="project-healthtrack.html" data-project="3">
+            <span class="project-num">003</span>
             <span class="project-title">Yeezy Breezy</span>
             <span class="project-type">Mobile App</span>
-            <span class="project-toggle">Open ↗</span>
-          </a>
-        </div>
-
-        <div class="project">
-          <a class="project-header" href="project-findash.html" data-project="2">
-            <span class="project-num">002</span>
-            <span class="project-title">Parkhunt</span>
-            <span class="project-type">Mobile App</span>
-            <span class="project-toggle">Open ↗</span>
-          </a>
-        </div>
-
-        <div class="project">
-          <a class="project-header" href="project-mangomarket.html" data-project="3">
-            <span class="project-num">003</span>
-            <span class="project-title">Yes Is More</span>
-            <span class="project-type">Catalog</span>
             <span class="project-toggle">Open ↗</span>
           </a>
         </div>
@@ -557,6 +569,24 @@
           <a class="project-header" href="project-pulsehr.html" data-project="4">
             <span class="project-num">004</span>
             <span class="project-title">Moodify</span>
+            <span class="project-type">Mobile App</span>
+            <span class="project-toggle">Open ↗</span>
+          </a>
+        </div>
+
+        <div class="project">
+          <a class="project-header" href="project-mangomarket.html" data-project="5">
+            <span class="project-num">005</span>
+            <span class="project-title">Yes Is More</span>
+            <span class="project-type">Catalog</span>
+            <span class="project-toggle">Open ↗</span>
+          </a>
+        </div>
+
+        <div class="project">
+          <a class="project-header" href="project-findash.html" data-project="6">
+            <span class="project-num">006</span>
+            <span class="project-title">Parkhunt</span>
             <span class="project-type">Mobile App</span>
             <span class="project-toggle">Open ↗</span>
           </a>
@@ -573,7 +603,7 @@
             <p class="section-tag">About</p>
             <h3 class="about-heading">I Design<br />With Intent.</h3>
             <p class="about-body">
-              Hi, my name is Ziv I'm a third year Visual Communication student based in Holon, but originally from a small small town called Benaya. Focused on understanding user needs and creating intuitive, aesthetic solutions that solve real problems, with a focus on UX/UI, branding, typography, concept driven design.
+              Hi, my name is Ziv I'm a fourth year Visual Communication student based in Holon, but originally from a small small town called Benaya. Focused on understanding user needs and creating intuitive, aesthetic solutions that solve real problems, with a focus on UX/UI, branding, typography, concept driven design.
             </p>
           </div>
         </div>
@@ -661,9 +691,9 @@
     // Seamless infinite vertical carousel
     const track       = document.querySelector('.photos-track');
     const projectRows = document.querySelectorAll('.project-header[data-project]');
-    const HREFS       = ['project-healthtrack.html','project-findash.html','project-mangomarket.html','project-pulsehr.html'];
+    const HREFS       = ['project-carehub.html','project-festival.html','project-healthtrack.html','project-pulsehr.html','project-mangomarket.html','project-findash.html'];
     const GAP  = 20;
-    const REAL = 4;
+    const REAL = 6;
 
     // Clone before and after: [copy, original, copy]
     const origPhotos = Array.from(document.querySelectorAll('.hero-photo-row'));

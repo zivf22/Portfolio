@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Design Festival — Ziv Fishman</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=IBM+Plex+Mono:wght@100;200;300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --black: #000; --white: #fff; --gray: #888; --line: rgba(0,0,0,0.15); --header: 73px; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--white); color: var(--black); font-family: 'IBM Plex Mono', monospace; overflow-x: hidden; cursor: none; }
+    .cursor { position: fixed; width: 10px; height: 10px; background: white; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: width 0.3s, height 0.3s; mix-blend-mode: difference; }
+    .cursor.hover { width: 36px; height: 36px; }
+    header { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 24px 40px; background: var(--white); border-bottom: 1px solid var(--line); }
+    .header-left a { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--black); text-decoration: none; }
+    .header-right { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--black); }
+    .split { display: grid; grid-template-columns: 1fr 2fr; margin-top: var(--header); min-height: calc(100vh - var(--header)); }
+    .split-left { position: sticky; top: var(--header); height: calc(100vh - var(--header)); overflow-y: auto; padding: 56px 40px 40px; display: flex; flex-direction: column; justify-content: space-between; -ms-overflow-style: none; scrollbar-width: none; }
+    .split-left::-webkit-scrollbar { display: none; }
+    .project-num { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: var(--black); margin-bottom: 20px; }
+    .project-name { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: clamp(52px, 7vw, 100px); line-height: 0.88; letter-spacing: -0.02em; text-transform: uppercase; margin-bottom: 32px; }
+    .project-tagline { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 200; line-height: 1.9; letter-spacing: -0.04em; word-spacing: -0.15em; color: var(--black); margin-bottom: 40px; }
+    .info-block { margin-bottom: 28px; }
+    .info-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--black); margin-bottom: 10px; }
+    .info-text { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; font-weight: 300; line-height: 1.9; letter-spacing: -0.04em; word-spacing: -0.15em; color: var(--black); text-wrap: pretty; }
+    .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 2px; }
+    .tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid var(--line); padding: 4px 10px; }
+    .divider { height: 1px; background: var(--line); margin: 28px 0; }
+    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .left-bottom { margin-top: auto; padding-top: 40px; }
+    .panel-link { display: inline-flex; align-items: center; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--black); text-decoration: none; border-bottom: 1px solid var(--black); padding-bottom: 2px; transition: color 0.2s, border-color 0.2s; }
+    .split-right { padding: 0; }
+    .photo-item { overflow: hidden; display: block; }
+    .photo-item img { width: 100%; display: block; }
+    .photo-item.wide img  { aspect-ratio: 4/3; object-fit: cover; }
+    .photo-item.tall img  { aspect-ratio: 2/3; object-fit: cover; }
+    .photo-item.square img { aspect-ratio: 1/1; object-fit: cover; }
+    .photo-item.banner img { aspect-ratio: 21/9; object-fit: cover; }
+    .photo-item.auto img  { aspect-ratio: auto; object-fit: contain; background: var(--white); }
+    .photo-item.r2x1 img  { aspect-ratio: 2/1; object-fit: cover; }
+    .photo-item.r32 img   { aspect-ratio: 3/2; object-fit: cover; }
+    .photo-item.r916 img  { aspect-ratio: 9/16; object-fit: cover; }
+    .photo-item.rstrip img { aspect-ratio: 16/3; object-fit: cover; }
+    .photo-row { display: grid; gap: 0; }
+    .stack > .photo-row { position: sticky; top: var(--header); }
+    .photo-row.two { grid-template-columns: 1fr 1fr; }
+    .photo-row.three { grid-template-columns: 1fr 1fr 1fr; }
+    .photo-row.one { grid-template-columns: 1fr; }
+    .photo-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--black); padding: 20px 0 4px; display: block; }
+    .next-project { display: flex; align-items: center; justify-content: space-between; padding: 40px; border-top: 1px solid var(--line); text-decoration: none; color: var(--black); transition: background 0.2s; }
+    .next-project:hover { background: #f5f5f5; }
+    .next-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--black); margin-bottom: 8px; }
+    .next-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: clamp(28px, 4vw, 56px); text-transform: uppercase; letter-spacing: -0.01em; line-height: 1; }
+    footer { display: flex; align-items: center; justify-content: space-between; padding: 20px 40px; border-top: 1px solid var(--line); }
+    footer span { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--black); }
+    @media (max-width: 900px) {
+      .split { grid-template-columns: 1fr; }
+      .split-left { position: relative; top: 0; height: auto; border-right: none; border-bottom: 1px solid var(--line); padding: 40px 24px; }
+      header, .next-project, footer { padding-left: 24px; padding-right: 24px; }
+    }
+    @media (max-width: 768px) {
+      .photo-label { font-size: 8px !important; }
+      .package-label { margin-top: -1cm !important; }
+      .package-photos { margin-top: 1cm !important; }
+      .package-sticky { margin-top: 2cm !important; }
+    }
+    /* ── Design Festival ── */
+    .section { padding: 0 40px; }
+    .gap-80 { height: 80px; } .gap-120 { height: 120px; }
+    .center-img { display: flex; justify-content: center; padding: 50px 0 20px; }
+    .center-img img { max-width: 70%; height: auto; display: block; }
+    .swatches { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 22px; padding: 24px 0 0; }
+    .swatch { aspect-ratio: 435/767; display: flex; align-items: flex-end; padding: 14px; font-size: 10px; letter-spacing: 0.12em; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 28px; padding-top: 24px; }
+    .grid-3 img { width: 100%; display: block; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0; }
+    .grid-2 img { width: 100%; display: block; aspect-ratio: 4/3; object-fit: cover; }
+    .split-left .project-name { font-size: clamp(44px, 5.4vw, 84px); }
+    .fonts { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 28px; padding-top: 28px; text-align: center; }
+    .fonts img { max-width: 100%; height: auto; margin: 18px auto 0; display: block; }
+    .fonts .info-label { margin: 0; }
+    .caption { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; text-align: center; margin-top: 14px; }
+    .lead { font-size: 12.5px; font-weight: 300; line-height: 1.9; letter-spacing: -0.04em; max-width: 460px; margin: 18px 0 0; }
+    .poster-stack { position: relative; }
+    .poster-panel { position: sticky; top: var(--header); background: var(--white); display: flex; justify-content: center; padding: 40px 0 60px; }
+    .poster-panel img { width: 52%; display: block; box-shadow: 0 1px 0 rgba(0,0,0,0.04); }
+    .web-shots { display: flex; flex-direction: column; gap: 56px; padding-top: 28px; }
+    .web-shots img { width: 100%; display: block; border: 1px solid var(--line); }
+    .web-shots figcaption { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; margin-top: 12px; }
+    .layers { position: relative; }
+    .pin { position: sticky; top: var(--header); height: calc(100vh - var(--header)); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .poster-pin img { height: 100%; width: auto; max-width: 100%; object-fit: contain; display: block; }
+    .photo-pin img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .layer { position: relative; padding: 40px 40px 80px; }
+    .layer.solid { background: #fff; }
+    .layer.glass { background: rgba(255,255,255,0.82); }
+    .poster-card { position: sticky; top: calc(var(--header) + 30px); width: min(52%, calc((100vh - var(--header) - 60px) * 0.7046)); margin: 0 auto 8vh; }
+    .poster-card img { width: 100%; display: block; }
+    .street-row { position: relative; }
+    .banner-pin { position: sticky; top: var(--header); height: calc(100vh - var(--header)); overflow: hidden; background: var(--white); }
+    @media (max-width: 900px) {
+      .street-row { position: sticky; top: var(--header); }
+      .banner-pin { top: calc(var(--header) + 37.5vw); height: auto; }
+      .banner-pin img { transform: none !important; }
+    }
+    .banner-pin img { width: 100%; display: block; transform-origin: 50% 0; will-change: transform; }
+    .pin-split { display: grid; grid-template-columns: 1fr 1fr; }
+    .pin-split img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .float { position: relative; padding-left: 40px; padding-right: 40px; }
+    .float { background: rgba(0,0,0,0.35); }
+    .float.first { background: linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0.35) 18vh); }
+    .float .photo-label { color: #fff; }
+    .layers .web-shots { width: 76%; margin: 24px auto 0; gap: 40px; }
+    .layers .web-shots img { border: none; }
+    .layer .full { width: 100%; display: block; }
+    .layer .bleed { margin-left: -40px; margin-right: -40px; }
+    .layer-gap { height: 45vh; }
+    @media (max-width: 900px) { .layer { padding: 32px 24px 60px; } .layer .bleed { margin-left: -24px; margin-right: -24px; } }
+    .feed { position: relative; }
+    .feed > img { width: 100%; display: block; }
+    .feed > video { position: absolute; object-fit: cover; display: block; }
+    .code-wrap { display: grid; grid-template-columns: minmax(0,1fr); gap: 40px; align-items: start; padding-top: 24px; }
+    .code-wrap pre { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.75; border: 1px solid var(--line); padding: 24px; overflow-x: auto; white-space: pre; }
+    .code-wrap .cm { color: #8a8a8a; }
+    .code-wrap .kw { color: #9532FC; }
+    .rgb { font-size: 11px; letter-spacing: 0.08em; line-height: 2; margin-bottom: 18px; }
+    @media (max-width: 900px) {
+      .section { padding-left: 24px; padding-right: 24px; }
+      .code-wrap { grid-template-columns: 1fr; }
+      .poster-panel img { width: 70%; }
+    }
+    @media (max-width: 600px) {
+      .swatches { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .fonts, .grid-3.patterns { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor" id="cursor"></div>
+  <header>
+    <div class="header-left"><a href="index.html">← Back</a></div>
+    <div class="header-right">002 / 006</div>
+  </header>
+  <div class="split">
+    <div class="split-left">
+      <div>
+        <p class="project-num">Design Festival · 2026</p>
+        <h1 class="project-name">Design<br />Festival</h1>
+        <p class="project-tagline">International Design Festival — Visual Identity</p>
+        <div class="divider"></div>
+        <div class="info-block">
+          <p class="info-label">The Festival</p>
+          <p class="info-text">The Design Festival presents dozens of new works by designers and creators from Israel and around the world, developed especially for the event.</p>
+        </div>
+        <div class="info-block">
+          <p class="info-label">Annual Theme</p>
+          <p class="info-text">Every year the festival has a different theme. This year's theme: "Tradition in the Technological Era".</p>
+        </div>
+        <div class="info-block">
+          <p class="info-label">The Goal</p>
+          <p class="info-text">The festival's goal is to connect designers from all over the world. With more than a hundred participants, it is the largest and leading public cultural event in Israel in the field of design. Especially now, in a time of war, it sets out to create connections through design.</p>
+        </div>
+        <div class="divider"></div>
+        <div class="meta-grid">
+          <div class="info-block">
+            <p class="info-label">Audience</p>
+            <p class="info-text">Designers from around the world, across all design fields</p>
+          </div>
+          <div class="info-block">
+            <p class="info-label">Location</p>
+            <p class="info-text">Hansen House, Jerusalem</p>
+          </div>
+          <div class="info-block">
+            <p class="info-label">Course ID</p>
+            <p class="info-text">Generative Design 2026</p>
+          </div>
+          <div class="info-block">
+            <p class="info-label">Mentor</p>
+            <p class="info-text">Tamir Pomerantz</p>
+          </div>
+          <div class="info-block">
+            <p class="info-label">Scope</p>
+            <p class="info-text">4 weeks</p>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="info-block">
+          <p class="info-label">Tools Used</p>
+          <div class="tags">
+            <span class="tag">Figma</span>
+            <span class="tag">p5.js</span>
+            <span class="tag">Gemini</span>
+            <span class="tag">Illustrator</span>
+          </div>
+        </div>
+      </div>
+      <div class="left-bottom">
+        <a href="https://zivf22.github.io/generativy/" target="_blank" class="panel-link">Visit Live ↗</a>
+      </div>
+    </div>
+    <div class="split-right">
+      <div class="photo-row one">
+        <div class="photo-item wide"><img src="images/hero-festival.jpg" alt="Design Festival" /></div>
+      </div>
+
+      <div class="section">
+        <span class="photo-label">[logo]</span>
+        <div class="center-img"><img loading="lazy" decoding="async" src="images/festival/fe-logo.png" alt="Design Festival logo" style="width:min(46%,380px);transform:translateX(-36px);" /></div>
+
+        <div class="gap-80"></div>
+        <span class="photo-label">[colors]</span>
+        <div class="swatches">
+          <div class="swatch" style="background:#FFFFFF;color:#000;border:1px solid var(--line);">#FFFFFF</div>
+          <div class="swatch" style="background:#000000;color:#fff;">#000000</div>
+          <div class="swatch" style="background:#9532FC;color:#fff;">#9532FC</div>
+          <div class="swatch" style="background:#FFE101;color:#000;">#FFE101</div>
+        </div>
+
+        <div class="gap-80"></div>
+        <span class="photo-label">[typography]</span>
+        <div class="fonts">
+          <div><p class="info-label">Poster Font</p><img loading="lazy" decoding="async" src="images/festival/fe-font-0.png" alt="Stanga DL V2 AAA" style="width:132px;" /></div>
+          <div><p class="info-label">Logo Font</p><img loading="lazy" decoding="async" src="images/festival/fe-font-1.png" alt="Katari" style="width:95px;" /></div>
+          <div><p class="info-label">Website Font</p><img loading="lazy" decoding="async" src="images/festival/fe-font-2.png" alt="New Font" style="width:107px;" /></div>
+        </div>
+
+        <div class="gap-80"></div>
+        <span class="photo-label">[graphic language]</span>
+        <p class="lead">The traditional tiles and prints of each country are turned into pixels with code.</p>
+        <div class="grid-3 patterns">
+          <div><img loading="lazy" decoding="async" src="images/festival/fe-pattern-0.jpg" alt="Greek pattern" /><p class="caption">[Greek]</p></div>
+          <div><img loading="lazy" decoding="async" src="images/festival/fe-pattern-1.jpg" alt="Persian pattern" /><p class="caption">[Persian]</p></div>
+          <div><img loading="lazy" decoding="async" src="images/festival/fe-pattern-2.jpg" alt="Japanese pattern" /><p class="caption">[Japanese]</p></div>
+        </div>
+
+      </div>
+
+      <div class="layers">
+        <div class="section" style="padding-top:80px;"><span class="photo-label">[posters]</span></div>
+        <div class="poster-card" style="z-index:1;"><img loading="lazy" decoding="async" src="images/festival/fe-poster-1.jpg" alt="Poster — Japanese" /></div>
+        <div class="poster-card" style="z-index:2;"><img loading="lazy" decoding="async" src="images/festival/fe-poster-2.jpg" alt="Poster — Persian" /></div>
+        <div class="poster-card" style="z-index:3;"><img loading="lazy" decoding="async" src="images/festival/fe-poster-3.jpg" alt="Poster — Greek" /></div>
+        <div class="grid-2 street-row" style="z-index:4;">
+          <img loading="lazy" decoding="async" src="images/festival/fe-street-2.jpg" alt="" />
+          <img loading="lazy" decoding="async" src="images/festival/fe-street-1.jpg" alt="" />
+        </div>
+        <div class="banner-pin" style="z-index:5;"><img src="images/festival/fe-banners.jpg" alt="Festival banners" /></div>
+
+        <div class="layer solid" style="z-index:6;">
+          <span class="photo-label">[signage]</span>
+          <div class="center-img"><img loading="lazy" decoding="async" src="images/festival/fe-signs.png" alt="Wayfinding signs" style="max-width:90%;" /></div>
+          <div class="grid-2 bleed" style="margin-top:60px;margin-bottom:-80px;">
+            <img loading="lazy" decoding="async" src="images/festival/fe-sign-1.jpg" alt="" />
+            <img loading="lazy" decoding="async" src="images/festival/fe-sign-2.jpg" alt="" />
+          </div>
+        </div>
+
+        <div class="float first" style="z-index:7;padding-top:18vh;padding-bottom:calc(18vh + 60px);">
+          <span class="photo-label">[wristbands]</span>
+          <img loading="lazy" decoding="async" src="images/festival/fe-wristbands.png" alt="Wristbands" style="width:84%;margin:24px auto 0;display:block;" />
+        </div>
+        <div class="float" style="z-index:8;padding:0;">
+          <img loading="lazy" decoding="async" src="images/festival/fe-wristband-mockup.jpg" alt="Wristbands mockup" style="width:100%;display:block;" />
+        </div>
+
+        <div class="float" style="z-index:9;padding-top:80px;padding-bottom:20px;">
+          <span class="photo-label">[social]</span>
+        <div class="grid-3" style="padding:24px 6% 0;">
+          <div class="feed">
+            <img loading="lazy" decoding="async" src="images/festival/fe-social-1.png" alt="" />
+            <video autoplay muted loop playsinline style="left:2.457%;top:11.789%;width:95.085%;height:74.773%;"><source src="images/festival/fe-social-1.mp4" type="video/mp4" /></video>
+          </div>
+          <div class="feed">
+            <img loading="lazy" decoding="async" src="images/festival/fe-social-2.png" alt="" />
+            <video autoplay muted loop playsinline style="left:2.268%;top:11.707%;width:95.463%;height:74.526%;"><source src="images/festival/fe-social-2.mp4" type="video/mp4" /></video>
+          </div>
+          <div class="feed">
+            <img loading="lazy" decoding="async" src="images/festival/fe-social-3.png" alt="" />
+            <video autoplay muted loop playsinline style="left:2.457%;top:11.789%;width:95.085%;height:74.691%;"><source src="images/festival/fe-social-3.mp4" type="video/mp4" /></video>
+          </div>
+        </div>
+
+        </div>
+
+        <div class="float" style="z-index:10;padding-top:80px;padding-bottom:120px;">
+          <span class="photo-label">[website]</span>
+          <div class="web-shots">
+          <img loading="lazy" decoding="async" src="images/festival/fe-web-1-home.jpg" alt="Home" />
+          <img loading="lazy" decoding="async" src="images/festival/fe-web-2-events.png" alt="Events" />
+          <img loading="lazy" decoding="async" src="images/festival/fe-web-3-events-open.png" alt="Event details" />
+          <img loading="lazy" decoding="async" src="images/festival/fe-web-4-poster-builder.png" alt="Poster builder" />
+          <img loading="lazy" decoding="async" src="images/festival/fe-web-5-poster-print.png" alt="Print your poster" />
+          <img loading="lazy" decoding="async" src="images/festival/fe-web-6-info.png" alt="Information" />
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="gap-120"></div>
+        <span class="photo-label">[code snippet]</span>
+        <div class="code-wrap">
+<pre><span class="kw">let</span> r = img.pixels[index + 0];
+<span class="kw">let</span> g = img.pixels[index + 1];
+<span class="kw">let</span> b = img.pixels[index + 2];
+
+<span class="cm">// average brightness of the original color (0–255)</span>
+<span class="kw">let</span> brightness = (r + g + b) / 3;
+
+<span class="cm">// hard binary split: no in-between tones</span>
+<span class="kw">if</span> (brightness &lt; 128) {
+  fill(purpleColor); <span class="cm">// darker areas become pure purple</span>
+} <span class="kw">else</span> {
+  fill(yellowColor); <span class="cm">// lighter areas become pure yellow</span>
+}</pre>
+        </div>
+        <div class="gap-120"></div>
+      </div>
+
+      <a href="project-healthtrack.html" class="next-project">
+        <div><p class="next-label">Next Project</p><p class="next-title">Yeezy Breezy</p></div>
+        <span style="font-size:28px">→</span>
+      </a>
+      <footer>
+        <span>© 2026 Ziv Fishman</span>
+        <span>Design Festival · 002</span>
+        <span>UX / UI Designer</span>
+      </footer>
+    </div>
+  </div>
+  <script>
+    (function() {
+      const raw = sessionStorage.getItem("photoTransition");
+      if (!raw) return;
+      sessionStorage.removeItem("photoTransition");
+      let from = null;
+      try { from = JSON.parse(raw); } catch(e) {}
+      if (!from) return;
+
+      const leftPanel = document.querySelector(".split-left");
+      const allRows   = document.querySelectorAll(".photo-row");
+
+      leftPanel.style.cssText += ";transform:translateX(-100%);transition:none;";
+      allRows.forEach((r, i) => {
+        if (i > 0) r.style.cssText += ";opacity:0;transform:translateX(40px);transition:none;";
+      });
+
+      const overlay = document.createElement("div");
+      overlay.style.cssText = `position:fixed;left:${from.left}px;top:${from.top}px;width:${from.width}px;height:${from.height}px;overflow:hidden;z-index:9998;`;
+      const img = document.createElement("img");
+      img.src = from.imgSrc || allRows[0].querySelector("img").src;
+      img.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;";
+      overlay.appendChild(img);
+      document.body.appendChild(overlay);
+
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const rect = allRows[0].getBoundingClientRect();
+        overlay.style.transition = "left 0.65s cubic-bezier(0.16,1,0.3,1),top 0.65s cubic-bezier(0.16,1,0.3,1),width 0.65s cubic-bezier(0.16,1,0.3,1),height 0.65s cubic-bezier(0.16,1,0.3,1)";
+        overlay.style.left   = rect.left + "px";
+        overlay.style.top    = rect.top  + "px";
+        overlay.style.width  = rect.width + "px";
+        overlay.style.height = rect.height + "px";
+
+        leftPanel.style.transition = "transform 0.7s cubic-bezier(0.16,1,0.3,1)";
+        leftPanel.style.transform  = "translateX(0)";
+
+        setTimeout(() => {
+          overlay.style.transition += ",opacity 0.3s ease";
+          overlay.style.opacity = "0";
+          setTimeout(() => overlay.remove(), 350);
+        }, 400);
+
+        allRows.forEach((r, i) => {
+          if (i > 0) {
+            setTimeout(() => {
+              r.style.transition = "opacity 0.5s ease, transform 0.5s cubic-bezier(0.16,1,0.3,1)";
+              r.style.opacity    = "1";
+              r.style.transform  = "translateX(0)";
+            }, 120 + i * 60);
+          }
+        });
+      }));
+    })();
+
+    (function(){
+      const pin=document.querySelector('.banner-pin'); if(!pin) return;
+      const img=pin.querySelector('img');
+      function upd(){
+        if(innerWidth<=900){ img.style.transform=''; return; }
+        const hdr=document.querySelector('header').offsetHeight;
+        const boxH=innerHeight-hdr, ih=img.offsetHeight;
+        if(!ih) return;
+        const cover=Math.max(1,boxH/ih);
+        const r=pin.getBoundingClientRect();
+        // progress: starts when pin reaches the top, completes after 45% of a screen of scrolling
+        const nx=pin.nextElementSibling; const start=nx.getBoundingClientRect().top - pin.offsetHeight - hdr;
+        const p=Math.min(1,Math.max(0,-start/(innerHeight*0.45)));
+        img.style.transform='scale('+(1+(cover-1)*p)+')';
+      }
+      addEventListener('scroll',upd,{passive:true}); addEventListener('resize',upd); img.addEventListener('load',upd); upd();
+    })();
+    const cursor = document.getElementById('cursor');
+    document.querySelectorAll('.info-text, .project-tagline').forEach(el => {
+      el.innerHTML = el.innerHTML.replace(/\s+(\S+)\s*$/, '\u00A0$1');
+    });
+    document.addEventListener('mousemove', e => { cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px'; });
+    document.querySelectorAll("a").forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+    });
+  </script>
+</body>
+</html>

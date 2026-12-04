@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareHub — Ziv Fishman</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;500;600&family=Barlow+Condensed:wght@700;800&family=Fredoka:wght@300;400;500&family=IBM+Plex+Mono:wght@100;200;300;400&family=Kodchasan:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --black: #000; --white: #fff; --gray: #888; --line: rgba(0,0,0,0.15); --header: 73px; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--white); color: var(--black); font-family: 'IBM Plex Mono', monospace; overflow-x: hidden; cursor: none; }
+    .cursor { position: fixed; width: 10px; height: 10px; background: white; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: width 0.3s, height 0.3s; mix-blend-mode: difference; }
+    .cursor.hover { width: 36px; height: 36px; }
+    header { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 24px 40px; background: var(--white); border-bottom: 1px solid var(--line); }
+    .header-left a { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--black); text-decoration: none; }
+    .header-right { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--black); }
+    .split { display: grid; grid-template-columns: 1fr 2fr; margin-top: var(--header); min-height: calc(100vh - var(--header)); }
+    .split-left { position: sticky; top: var(--header); height: calc(100vh - var(--header)); overflow-y: auto; padding: 56px 40px 40px; display: flex; flex-direction: column; justify-content: space-between; -ms-overflow-style: none; scrollbar-width: none; }
+    .split-left::-webkit-scrollbar { display: none; }
+    .project-num { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: var(--black); margin-bottom: 20px; }
+    .project-name { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: clamp(52px, 7vw, 100px); line-height: 0.88; letter-spacing: -0.02em; text-transform: uppercase; margin-bottom: 32px; }
+    .project-tagline { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 200; line-height: 1.9; letter-spacing: -0.04em; word-spacing: -0.15em; color: var(--black); margin-bottom: 40px; }
+    .info-block { margin-bottom: 28px; }
+    .info-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--black); margin-bottom: 10px; }
+    .info-text { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; font-weight: 300; line-height: 1.9; letter-spacing: -0.04em; word-spacing: -0.15em; color: var(--black); text-wrap: pretty; }
+    .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 2px; }
+    .tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid var(--line); padding: 4px 10px; }
+    .divider { height: 1px; background: var(--line); margin: 28px 0; }
+    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .left-bottom { margin-top: auto; padding-top: 40px; }
+    .panel-link { display: inline-flex; align-items: center; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--black); text-decoration: none; border-bottom: 1px solid var(--black); padding-bottom: 2px; transition: color 0.2s, border-color 0.2s; }
+    .split-right { padding: 0; }
+    .photo-item { overflow: hidden; display: block; }
+    .photo-item img { width: 100%; display: block; }
+    .photo-item.wide img  { aspect-ratio: 4/3; object-fit: cover; }
+    .photo-item.tall img  { aspect-ratio: 2/3; object-fit: cover; }
+    .photo-item.square img { aspect-ratio: 1/1; object-fit: cover; }
+    .photo-item.banner img { aspect-ratio: 21/9; object-fit: cover; }
+    .photo-item.auto img  { aspect-ratio: auto; object-fit: contain; background: var(--white); }
+    .photo-item.r2x1 img  { aspect-ratio: 2/1; object-fit: cover; }
+    .photo-item.r32 img   { aspect-ratio: 3/2; object-fit: cover; }
+    .photo-item.r916 img  { aspect-ratio: 9/16; object-fit: cover; }
+    .photo-item.rstrip img { aspect-ratio: 16/3; object-fit: cover; }
+    .photo-row { display: grid; gap: 0; }
+    .stack > .photo-row { position: sticky; top: var(--header); }
+    .photo-row.two { grid-template-columns: 1fr 1fr; }
+    .photo-row.three { grid-template-columns: 1fr 1fr 1fr; }
+    .photo-row.one { grid-template-columns: 1fr; }
+    .photo-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--black); padding: 20px 0 4px; display: block; }
+    .next-project { display: flex; align-items: center; justify-content: space-between; padding: 40px; border-top: 1px solid var(--line); text-decoration: none; color: var(--black); transition: background 0.2s; }
+    .next-project:hover { background: #f5f5f5; }
+    .next-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--black); margin-bottom: 8px; }
+    .next-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: clamp(28px, 4vw, 56px); text-transform: uppercase; letter-spacing: -0.01em; line-height: 1; }
+    footer { display: flex; align-items: center; justify-content: space-between; padding: 20px 40px; border-top: 1px solid var(--line); }
+    footer span { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--black); }
+    .screens-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 90px 28px; padding: 40px 20px 0; }
+    .screen-stack { position: relative; }
+    .screen-stack { padding-top: 70px; }
+    .screen-stack::after { content: ""; display: block; height: 35vh; }
+    .screen-row { position: sticky; top: calc(var(--header) + 24px); margin-bottom: 30vh; padding-top: 0 !important; }
+    .screens-label { position: absolute; left: 0; top: -60px; }
+    .screens-grid img { width: 100%; display: block; }
+    .ipad-row { width: 88%; margin-left: auto; margin-right: -40px; }
+    @media (max-width: 900px) {
+      .split { grid-template-columns: 1fr; }
+      .split-left { position: relative; top: 0; height: auto; border-right: none; border-bottom: 1px solid var(--line); padding: 40px 24px; }
+      header, .next-project, footer { padding-left: 24px; padding-right: 24px; }
+    }
+    @media (max-width: 768px) {
+      .photo-label { font-size: 8px !important; }
+      .package-label { margin-top: -1cm !important; }
+      .package-photos { margin-top: 1cm !important; }
+      .package-sticky { margin-top: 2cm !important; }
+    }
+    /* ── CareHub ── */
+    .section { padding: 0 40px; }
+    .logo-block { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 70px 0 90px; }
+    .logo-block img { width: 42px; height: auto; }
+    .logo-word { font-family: 'Kodchasan', sans-serif; font-weight: 400; font-size: 48px; letter-spacing: 0.01em; color: #2a2a2a; line-height: 1; }
+    .logo-word b { font-weight: 600; }
+    .font-row { display: flex; justify-content: center; align-items: baseline; gap: 48px; flex-wrap: wrap; padding: 18px 0 36px; color: #000; }
+    .font-row.fredoka span { font-family: 'Fredoka', sans-serif; font-size: 22px; }
+    .font-row.albert span { font-family: 'Albert Sans', sans-serif; font-size: 30px; }
+    .pain-points { position: relative; padding: 220px 40px 240px; }
+    .pain-row { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 28px; margin-top: 40px; }
+    .pain { font-family: 'Fredoka', sans-serif; text-transform: uppercase; letter-spacing: 1px; line-height: 1.86; opacity: 0; transform: translateY(24px); transition: opacity 1.4s ease, transform 1.4s cubic-bezier(.16,1,.3,1); }
+    .pain.in { opacity: 1; transform: none; }
+    .pain strong { font-weight: 500; font-size: 14px; display: block; }
+    .pain span { font-weight: 400; font-size: 12px; display: block; }
+    @media (max-width: 900px) {
+      .ipad-row { width: 95%; margin-right: -24px; }
+      .screens-grid { gap: 48px 14px; padding: 24px 0 0; }
+      .section, .pain-points { padding-left: 24px; padding-right: 24px; }
+      .pain-row { grid-template-columns: 1fr; gap: 32px; }
+      .font-row { gap: 20px; }
+      .font-row.albert span { font-size: 24px; }
+      .logo-word { font-size: 34px; }
+    }
+    @media (max-width: 480px) {
+      .screens-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 32px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor" id="cursor"></div>
+  <header>
+    <div class="header-left"><a href="index.html">← Back</a></div>
+    <div class="header-right">001 / 006</div>
+  </header>
+  <div class="split">
+    <div class="split-left">
+      <div>
+        <p class="project-num">CareHub · 2026</p>
+        <h1 class="project-name">Care-<br />Hub</h1>
+        <p class="project-tagline">Alternative Medicine Clinic App</p>
+        <div class="divider"></div>
+        <div class="info-block">
+          <p class="info-label">Project Goal</p>
+          <p class="info-text">The goal of this application is to provide a complete management system for an alternative medicine clinic. It allows the practitioner to track the clinic's income and expenses, manage appointments and schedules, organize client records, handle payments, and monitor each client's treatment plan.<br /><br />The main objective was to create an application that is simple, intuitive, and easy to use without overwhelming the user, while still providing all the essential tools needed to manage the clinic efficiently.</p>
+        </div>
+        <div class="info-block">
+          <p class="info-label">The Main Challenge</p>
+          <p class="info-text">The primary challenge that inspired this project was the increasing number of clients cancelling appointments at the last minute or failing to show up without notice. This not only affected the clinic's income but also resulted in valuable appointment slots being wasted.</p>
+        </div>
+        <div class="info-block">
+          <p class="info-label">The Solution</p>
+          <p class="info-text">To solve this problem, I designed an automated appointment confirmation system. Clients receive a reminder 24 hours before their appointment and are asked to confirm their attendance by paying a deposit. The practitioner can easily track which clients have confirmed their appointments directly within the app, helping reduce no-shows and avoid unnecessary inconvenience.</p>
+        </div>
+        <div class="divider"></div>
+        <div class="meta-grid">
+          <div class="info-block">
+            <p class="info-label">Course ID</p>
+            <p class="info-text">Product Design 2026</p>
+          </div>
+          <div class="info-block">
+            <p class="info-label">Mentor</p>
+            <p class="info-text">Netanel Kosovsky</p>
+          </div>
+          <div class="info-block">
+            <p class="info-label">Scope</p>
+            <p class="info-text">10 weeks</p>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="info-block">
+          <p class="info-label">Tools Used</p>
+          <div class="tags">
+            <span class="tag">Figma</span>
+            <span class="tag">Gemini</span>
+            <span class="tag">Claude</span>
+          </div>
+        </div>
+      </div>
+      <div class="left-bottom">
+        <a href="#" class="panel-link">Visit Live ↗</a>
+      </div>
+    </div>
+    <div class="split-right">
+      <div class="photo-row one">
+        <div class="photo-item wide"><img src="images/hero-carehub.jpg" alt="CareHub" /></div>
+      </div>
+
+      <div class="section">
+        <span class="photo-label">[logo]</span>
+        <div class="logo-block">
+          <img loading="lazy" decoding="async" src="images/carehub/ch-logo-icon.png" alt="" />
+          <span class="logo-word">CARE<b>HUB</b></span>
+        </div>
+
+        <span class="photo-label">[style guide]</span>
+        <span class="photo-label">[fonts]</span>
+        <span class="photo-label">[main font]</span>
+        <div class="font-row fredoka">
+          <span style="font-weight:500">Fredoka Medium</span>
+          <span style="font-weight:400">Fredoka Regular</span>
+          <span style="font-weight:300">Fredoka Light</span>
+        </div>
+        <span class="photo-label">[numbers font]</span>
+        <div class="font-row albert">
+          <span style="font-weight:600">Albert Sans SemiBold</span>
+          <span style="font-weight:500">Albert Sans Medium</span>
+          <span style="font-weight:300">Albert Sans Light</span>
+        </div>
+
+        <div style="height:80px;"></div>
+        <span class="photo-label">[palette]</span>
+        <div class="photo-row one">
+          <div class="photo-item auto"><img loading="lazy" decoding="async" src="images/carehub/ch-palette.png" alt="Color palette" /></div>
+        </div>
+
+        <div style="height:80px;"></div>
+        <span class="photo-label">[components]</span>
+        <div class="photo-row one">
+          <div class="photo-item auto"><img loading="lazy" decoding="async" src="images/carehub/ch-components.png" alt="Components" /></div>
+        </div>
+
+        <div style="height:80px;"></div>
+        <span class="photo-label">[user flow]</span>
+        <div class="photo-row one">
+          <div class="photo-item auto"><img loading="lazy" decoding="async" src="images/carehub/ch-userflow.png" alt="User flow" /></div>
+        </div>
+      </div>
+
+      <div class="pain-points">
+        <span class="photo-label">[main pain points]</span>
+        <div class="pain-row">
+          <p class="pain"><strong>[01] Last-Minute No-Shows</strong><span>Clients cancel or miss appointments at the last minute.</span></p>
+          <p class="pain"><strong>[02] Unmanaged Client Communication</strong><span>Messages outside business hours and excessive client communication.</span></p>
+          <p class="pain"><strong>[03] Administrative Overload</strong><span>Too much paperwork and too many things to track.</span></p>
+        </div>
+      </div>
+
+      <div class="section">
+        <span class="photo-label">[wireframes]</span>
+        <div class="photo-row one" style="width:85%;margin:0 auto;">
+          <div class="photo-item auto"><img loading="lazy" decoding="async" src="images/carehub/ch-wireframes.png" alt="Wireframes" /></div>
+        </div>
+
+        <div style="height:120px;"></div>
+        <div class="screen-stack">
+          <div class="screens-grid screen-row" style="z-index:1;">
+            <span class="photo-label screens-label">[screens]</span>
+            <img loading="lazy" decoding="async" src="images/carehub/ch-screen-01.png" alt=""  />
+            <img loading="lazy" decoding="async" src="images/carehub/ch-screen-02.png" alt=""  />
+            <img loading="lazy" decoding="async" src="images/carehub/ch-screen-03.png" alt=""  />
+            <img loading="lazy" decoding="async" src="images/carehub/ch-screen-04.png" alt=""  />
+          </div>
+          <div class="screens-grid screen-row" style="z-index:2;">
+            <img loading="lazy" decoding="async" src="images/carehub/ch-screen-05.png" alt=""  />
+            <img loading="lazy" decoding="async" src="images/carehub/ch-screen-06.png" alt=""  />
+            <img loading="lazy" decoding="async" src="images/carehub/ch-screen-07.png" alt=""  />
+            <img loading="lazy" decoding="async" src="images/carehub/ch-screen-08.png" alt=""  />
+          </div>
+          <div class="screens-grid screen-row" style="z-index:3;">
+            <img loading="lazy" decoding="async" src="images/carehub/ch-screen-09.png" alt=""  />
+            <img loading="lazy" decoding="async" src="images/carehub/ch-screen-10.png" alt=""  />
+            <img loading="lazy" decoding="async" src="images/carehub/ch-screen-11.png" alt=""  />
+            <img loading="lazy" decoding="async" src="images/carehub/ch-screen-12.png" alt=""  />
+          </div>
+        </div>
+
+        <div style="height:120px;"></div>
+        <span class="photo-label">[ipad dashboard]</span>
+        <div class="photo-row one ipad-row">
+          <div class="photo-item auto"><img loading="lazy" decoding="async" src="images/carehub/ch-ipad.jpg" alt="iPad dashboard" /></div>
+        </div>
+      </div>
+
+      <span class="photo-label" style="padding-left:40px;">[prototype]</span>
+      <div class="photo-row one" style="margin-bottom:80px;margin-top:60px;">
+        <div style="overflow:hidden;max-height:80vh;display:flex;justify-content:center;align-items:center;">
+          <video autoplay muted loop playsinline poster="images/carehub/ch-prototype-still.png" style="max-height:80vh;display:block;object-fit:contain;">
+            <source src="images/carehub/ch-prototype.mp4" type="video/mp4" />
+          </video>
+        </div>
+      </div>
+
+      <a href="project-festival.html" class="next-project">
+        <div><p class="next-label">Next Project</p><p class="next-title">Design Festival</p></div>
+        <span style="font-size:28px">→</span>
+      </a>
+      <footer>
+        <span>© 2026 Ziv Fishman</span>
+        <span>CareHub · 001</span>
+        <span>UX / UI Designer</span>
+      </footer>
+    </div>
+  </div>
+  <script>
+    (function() {
+      const raw = sessionStorage.getItem("photoTransition");
+      if (!raw) return;
+      sessionStorage.removeItem("photoTransition");
+      let from = null;
+      try { from = JSON.parse(raw); } catch(e) {}
+      if (!from) return;
+
+      const leftPanel = document.querySelector(".split-left");
+      const allRows   = document.querySelectorAll(".photo-row");
+
+      leftPanel.style.cssText += ";transform:translateX(-100%);transition:none;";
+      allRows.forEach((r, i) => {
+        if (i > 0) r.style.cssText += ";opacity:0;transform:translateX(40px);transition:none;";
+      });
+
+      const overlay = document.createElement("div");
+      overlay.style.cssText = `position:fixed;left:${from.left}px;top:${from.top}px;width:${from.width}px;height:${from.height}px;overflow:hidden;z-index:9998;`;
+      const img = document.createElement("img");
+      img.src = from.imgSrc || allRows[0].querySelector("img").src;
+      img.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;";
+      overlay.appendChild(img);
+      document.body.appendChild(overlay);
+
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const rect = allRows[0].getBoundingClientRect();
+        overlay.style.transition = "left 0.65s cubic-bezier(0.16,1,0.3,1),top 0.65s cubic-bezier(0.16,1,0.3,1),width 0.65s cubic-bezier(0.16,1,0.3,1),height 0.65s cubic-bezier(0.16,1,0.3,1)";
+        overlay.style.left   = rect.left + "px";
+        overlay.style.top    = rect.top  + "px";
+        overlay.style.width  = rect.width + "px";
+        overlay.style.height = rect.height + "px";
+
+        leftPanel.style.transition = "transform 0.7s cubic-bezier(0.16,1,0.3,1)";
+        leftPanel.style.transform  = "translateX(0)";
+
+        setTimeout(() => {
+          overlay.style.transition += ",opacity 0.3s ease";
+          overlay.style.opacity = "0";
+          setTimeout(() => overlay.remove(), 350);
+        }, 400);
+
+        allRows.forEach((r, i) => {
+          if (i > 0) {
+            setTimeout(() => {
+              r.style.transition = "opacity 0.5s ease, transform 0.5s cubic-bezier(0.16,1,0.3,1)";
+              r.style.opacity    = "1";
+              r.style.transform  = "translateX(0)";
+            }, 120 + i * 60);
+          }
+        });
+      }));
+    })();
+
+    (function(){
+      const rows=[...document.querySelectorAll('.screen-row')]; if(!rows.length) return;
+      function place(){
+        const hdr=document.querySelector('header').offsetHeight;
+        rows.forEach(r=>{ const h=r.offsetHeight; r.style.top=Math.max(hdr, hdr+(innerHeight-hdr-h)/2)+'px'; });
+      }
+      place(); addEventListener('resize',place); addEventListener('load',place);
+      rows.forEach(r=>r.querySelectorAll('img').forEach(i=>i.addEventListener('load',place)));
+    })();
+    (function(){
+      const row=document.querySelector('.pain-row'); if(!row) return;
+      const items=[...row.querySelectorAll('.pain')];
+      const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){items.forEach((el,i)=>setTimeout(()=>el.classList.add('in'),300+i*900));io.disconnect();}})},{threshold:0.35});
+      io.observe(row);
+    })();
+    const cursor = document.getElementById('cursor');
+    document.querySelectorAll('.info-text, .project-tagline').forEach(el => {
+      el.innerHTML = el.innerHTML.replace(/\s+(\S+)\s*$/, '\u00A0$1');
+    });
+    document.addEventListener('mousemove', e => { cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px'; });
+    document.querySelectorAll("a").forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+    });
+  </script>
+</body>
+</html>
